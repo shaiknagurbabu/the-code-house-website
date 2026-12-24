@@ -20,7 +20,7 @@ services:
       - key: ADMIN_EMAIL
         value: admin@thecodehouse.in
       - key: ADMIN_PASSWORD
-        sync: false
+        generateValue: true
       - key: NODE_ENV
         value: production
 
