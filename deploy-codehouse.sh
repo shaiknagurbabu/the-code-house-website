@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ARCHIVE="the-code-house-fullstack.zip"
-PROJECT_ROOT="the-code-house-platform"
+PROJECT_ROOT="codehouse-platform"
 
 if [[ "${1:-}" == "build" ]]; then
   if [[ ! -f "$ARCHIVE" ]]; then
@@ -24,7 +24,7 @@ if [[ "${1:-}" == "build" ]]; then
   # Serve the built React SPA and the API from one origin.
   node --input-type=module <<'NODE'
 import fs from 'node:fs';
-const file = 'the-code-house-platform/backend/src/server.ts';
+const file = 'codehouse-platform/backend/src/server.ts';
 let source = fs.readFileSync(file, 'utf8');
 const expressImport = "import express, { NextFunction, Request, Response } from 'express';";
 if (!source.includes("import path from 'node:path';")) {
