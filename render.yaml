@@ -1,6 +1,8 @@
 services:
   - type: web
     name: the-code-house-platform
+    domains:
+      - portal.thecodehouse.in
     runtime: node
     plan: free
     region: singapore
