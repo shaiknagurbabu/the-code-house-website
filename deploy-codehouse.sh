@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ARCHIVE="the-code-house-fullstack.zip"
+PROJECT_ROOT="codehouse-platform"
+
+if [[ "${1:-}" == "build" ]]; then
+  if [[ ! -f "$ARCHIVE" ]]; then
+    echo "Missing $ARCHIVE in repository root." >&2
+    exit 1
+  fi
+
+  rm -rf "$PROJECT_ROOT"
+  unzip -q "$ARCHIVE" -d .
+
+  if [[ ! -f "$PROJECT_ROOT/package.json" || ! -f "$PROJECT_ROOT/backend/src/server.ts" || ! -f "$PROJECT_ROOT/frontend/package.json" ]]; then
+    echo "The full-stack archive does not contain the expected React/Express project structure." >&2
+    exit 1
+  fi
+
+  # Switch Prisma to the managed PostgreSQL database for cloud deployment.
+  sed -i 's/provider = "sqlite"/provider = "postgresql"/' "$PROJECT_ROOT/backend/prisma/schema.prisma"
+
+  # Serve the built React SPA and the API from one origin.
+  node --input-type=module <<'NODE'
+import fs from 'node:fs';
+const file = 'codehouse-platform/backend/src/server.ts';
+let source = fs.readFileSync(file, 'utf8');
+const expressImport = "import express, { NextFunction, Request, Response } from 'express';";
+if (!source.includes("import path from 'node:path';")) {
+  if (!source.includes(expressImport)) throw new Error('Could not locate Express import in backend/src/server.ts');
+  source = source.replace(expressImport, expressImport + "\nimport path from 'node:path';");
+}
+const marker = 'app.use((err: unknown';
+if (!source.includes(marker)) throw new Error('Could not locate API error handler to insert frontend serving.');
+if (!source.includes('const frontendDist = path.resolve(process.cwd(), \'frontend/dist\');')) {
+  const at = source.lastIndexOf(marker);
+  const serving = `// Serve the compiled React application and support client-side routes.
+const frontendDist = path.resolve(process.cwd(), 'frontend/dist');
+app.use(express.static(frontendDist));
+app.get('*', (req, res, next) => {
+  if (req.path.startsWith('/api/')) return next();
+  res.sendFile(path.join(frontendDist, 'index.html'), (error) => {
+    if (error) next(error);
+  });
+});
+
+`;
+  source = source.slice(0, at) + serving + source.slice(at);
+}
+fs.writeFileSync(file, source);
+NODE
+
+  cd "$PROJECT_ROOT"
+  npm install
+  npx prisma generate --schema backend/prisma/schema.prisma
+  npm run build --workspace backend
+  npm run build --workspace frontend
+  exit 0
+fi
+
+if [[ "${1:-}" == "start" ]]; then
+  cd "$PROJECT_ROOT"
+  npm run db:push --workspace backend
+  npm run db:seed --workspace backend
+  npm start --workspace backend
+  exit 0
+fi
+
+echo "Usage: bash deploy-codehouse.sh {build|start}" >&2
+exit 2
