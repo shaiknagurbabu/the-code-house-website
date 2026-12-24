@@ -50,6 +50,7 @@ app.get('*', (req, res, next) => {
 `;
   source = source.slice(0, at) + serving + source.slice(at);
 }
+source = source.replaceAll('resources[req.params.resource]', 'resources[String(req.params.resource)]');
 fs.writeFileSync(file, source);
 
 // Keep seed setting tuples typed under the backend's strict TypeScript settings.
