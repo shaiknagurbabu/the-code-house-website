@@ -51,10 +51,16 @@ app.get('*', (req, res, next) => {
   source = source.slice(0, at) + serving + source.slice(at);
 }
 fs.writeFileSync(file, source);
+
+// Keep seed setting tuples typed under the backend's strict TypeScript settings.
+const seedFile = 'the-code-house-platform/backend/prisma/seed.ts';
+let seedSource = fs.readFileSync(seedFile, 'utf8');
+seedSource = seedSource.replace('const settings = [', 'const settings: Array<[string, string]> = [');
+fs.writeFileSync(seedFile, seedSource);
 NODE
 
   cd "$PROJECT_ROOT"
-  npm install
+  npm install --include=dev
   npx prisma generate --schema backend/prisma/schema.prisma
   npm run build --workspace backend
   npm run build --workspace frontend
