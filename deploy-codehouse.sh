@@ -60,6 +60,10 @@ NODE
 fi
 
 if [[ "${1:-}" == "start" ]]; then
+  if [[ -z "${ADMIN_PASSWORD:-}" ]]; then
+    echo "ADMIN_PASSWORD must be generated or set in Render before starting the application." >&2
+    exit 1
+  fi
   cd "$PROJECT_ROOT"
   npm run db:push --workspace backend
   npm run db:seed --workspace backend
