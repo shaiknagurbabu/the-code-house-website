@@ -6,8 +6,8 @@ ARCHIVE="the-code-house-platform-deploy.tar.gz"
 PROJECT_ROOT="the-code-house-platform"
 
 if [[ "${1:-}" == "build" ]]; then
-  if [[ ! -f "$ARCHIVE" ]]; then
-    echo "Missing $ARCHIVE in repository root." >&2
+  if [[ ! -f "$ARCHIVE_B64" ]]; then
+    echo "Missing $ARCHIVE_B64 in repository root." >&2
     exit 1
   fi
 
