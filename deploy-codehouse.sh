@@ -76,7 +76,7 @@ if [[ "${1:-}" == "start" ]]; then
   cd "$PROJECT_ROOT"
   npm run db:push --workspace backend
   npm run db:seed --workspace backend
-  npm start --workspace backend
+  node backend/dist/src/server.js
   exit 0
 fi
 
