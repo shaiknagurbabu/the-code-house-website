@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: the-code-house-platform
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: bash deploy-codehouse.sh build
+    startCommand: bash deploy-codehouse.sh start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: the-code-house-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_NAME
+        value: Code House Admin
+      - key: ADMIN_EMAIL
+        value: admin@thecodehouse.in
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: NODE_ENV
+        value: production
+
+databases:
+  - name: the-code-house-db
+    plan: free
+    region: singapore
+    postgresMajorVersion: "18"
